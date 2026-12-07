@@ -1751,13 +1751,6 @@ root_do_set() {
     return 1
   fi
 
-  # Read the current values HERE because if this fails the system is not sane
-  root_do_set__cpu_min_freq="$(_get_system_scaling_min_freq)"
-  if [ -z "${root_do_set__cpu_min_freq}" ] || [ "${root_do_set__cpu_min_freq}" -le 0 ]; then
-    _elog_quiet "Unable to determine current scaling_min_freq"
-    return 1
-  fi
-  root_do_set__cpu_min_value=$((root_do_set__cpu_min_freq * 100 / SYSTEM_CPU_MAX_FREQ))
   root_do_set__setting_cpu_max=""
   root_do_set__setting_cpu_min=""
 
@@ -1808,6 +1801,13 @@ root_do_set() {
       return 1
     }
   fi
+
+  root_do_set__cpu_min_freq="$(_get_system_scaling_min_freq)"
+  if [ -z "${root_do_set__cpu_min_freq}" ] || [ "${root_do_set__cpu_min_freq}" -le 0 ]; then
+    _elog_quiet "Unable to determine current scaling_min_freq"
+    return 1
+  fi
+  root_do_set__cpu_min_value=$((root_do_set__cpu_min_freq * 100 / SYSTEM_CPU_MAX_FREQ))
 
   _log_all "Check if we are setting max"
   if [ "${__exec_set_max_type}" -eq "${SET_MAX_TRUE}" ]; then
