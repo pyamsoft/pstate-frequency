@@ -22,7 +22,7 @@ set -f
 
 # pstate-frequency
 # by: pyamsoft <developer(dot)pyamsoft(at)gmail(dot)com>
-readonly __VERSION="3.19.0"
+readonly __VERSION="3.19.1"
 
 ##
 # Normal log
