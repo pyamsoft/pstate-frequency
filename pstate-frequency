@@ -18,6 +18,8 @@
 #   with this program; if not, write to the Free Software Foundation, Inc.,
 #   51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
+set -f
+
 # pstate-frequency
 # by: pyamsoft <developer(dot)pyamsoft(at)gmail(dot)com>
 readonly __VERSION="3.19.0"
@@ -507,7 +509,7 @@ set_epp() {
   if [ "${set_epp__mode}" -eq "${EXEC_MODE_SET}" ]; then
     set_epp__all_available_epp="$(cat "${SYSTEM_CPU_EPP_AVAILABLE}")"
 
-    _log_all "Check that '%s' is not digits" "${set_epp__all_available_epp}"
+    _log_all "Check that '%s' is not digits" "${set_epp__input}"
     if ! is_digits "${set_epp__input}"; then
       _log_all "'%s' is not digits" "${set_epp__input}"
       set_epp__value=""
@@ -546,6 +548,12 @@ set_epp() {
 
       if [ -z "${set_epp__value}" ]; then
         _elog_quiet "Invalid EPP specified, do not change"
+
+        unset set_epp__value
+        unset set_epp__input
+        unset set_epp__mode
+        unset set_epp__all_available_epp
+        return 1
       else
         __exec_set_epp_type="${SET_EPP_TRUE}"
         __exec_set_epp_arg="${set_epp__value}"
@@ -620,6 +628,12 @@ set_governor() {
 
       if [ -z "${set_governor__value}" ]; then
         _elog_quiet "Invalid governor specified, do not change"
+
+        unset set_governor__value
+        unset set_governor__input
+        unset set_governor__mode
+        unset set_governor__all_available_governors
+        return 1
       else
         __exec_set_governor_type="${SET_GOVERNOR_TRUE}"
         __exec_set_governor_arg="${set_governor__value}"
@@ -720,7 +734,11 @@ set_power_plan() {
 # $1 request plan name or number
 locate_power_plan_config() {
   locate_power_plan_config__input="$1"
-  for locate_power_plan_config__testconfig in "${POWER_PLAN_CONFIG_DIR}"/*.plan; do
+  set +f
+  set -- "${POWER_PLAN_CONFIG_DIR}"/*.plan
+  set -f
+  for locate_power_plan_config__testconfig in "$@"; do
+    [ -f "${locate_power_plan_config__testconfig}" ] || continue
 
     # Strip all the fancy stuff from the file name to just get the plan name
     locate_power_plan_config__just_name="$(basename "${locate_power_plan_config__testconfig}" '.plan')"
@@ -921,7 +939,10 @@ set_power_plan_automatic() {
 #
 # Returns 0 if the battery Mains source exists and is online, 1 if no source, or offline
 is_battery_powered() {
-  for is_battery_powered__power_supply in "${SYSTEM_POWER_SUPPLY_DIR}"/*; do
+  set +f
+  set -- "${SYSTEM_POWER_SUPPLY_DIR}"/*
+  set -f
+  for is_battery_powered__power_supply in "$@"; do
     # Get the power_supply type
     is_battery_powered__file="${is_battery_powered__power_supply}/type"
     if [ ! -f "${is_battery_powered__file}" ]; then
@@ -929,7 +950,7 @@ is_battery_powered() {
       # No file exists, skip
       continue
     fi
-    _elog_verbose "Check power supply type: %s" "${is_battery_powered__file}"
+    _log_verbose "Check power supply type: %s" "${is_battery_powered__file}"
     is_battery_powered__type="$(cat "${is_battery_powered__file}")"
 
     # Check if the type is Mains
@@ -1058,7 +1079,10 @@ _resolve_cpuinfo_values() {
 
   _max_khz=""
   _min_khz=""
-  for _cpu in "${SYSTEM_CPU_DIR}"/cpu*/cpufreq; do
+  set +f
+  set -- "${SYSTEM_CPU_DIR}"/cpu*/cpufreq
+  set -f
+  for _cpu in "$@"; do
     [ -d "${_cpu}" ] || continue
 
     _cpu_max_khz="$(cat "${_cpu}/${_max_freq_file}" 2>/dev/null)"
@@ -1147,7 +1171,10 @@ EOF
 # Determine the current scaling_max_freq by reading from all CPUs for the highest value
 _get_system_scaling_max_freq() {
   _max_khz=""
-  for _cpu in "${SYSTEM_CPU_DIR}"/cpu*/cpufreq; do
+  set +f
+  set -- "${SYSTEM_CPU_DIR}"/cpu*/cpufreq
+  set -f
+  for _cpu in "$@"; do
     [ -d "${_cpu}" ] || continue
 
     _cpu_max_khz="$(cat "${_cpu}/scaling_max_freq" 2>/dev/null)"
@@ -1174,7 +1201,10 @@ _get_system_scaling_max_freq() {
 # Determine the current scaling_min_freq by reading from all CPUs for the lowest value
 _get_system_scaling_min_freq() {
   _min_khz=""
-  for _cpu in "${SYSTEM_CPU_DIR}"/cpu*/cpufreq; do
+  set +f
+  set -- "${SYSTEM_CPU_DIR}"/cpu*/cpufreq
+  set -f
+  for _cpu in "$@"; do
     [ -d "${_cpu}" ] || continue
 
     _cpu_min_khz="$(cat "${_cpu}/scaling_min_freq" 2>/dev/null)"
@@ -2479,11 +2509,8 @@ fi
 # These variables are pulled from the currently running system and require coreutils
 #
 # Need cat for heredoc
-# Need grep for CPU number
 _check_binary cat || exit 1
-_check_binary grep || exit 1
 _check_binary tr || exit 1
-_check_binary awk || exit 1
 _check_binary id || exit 1
 _check_binary seq || exit 1
 
