@@ -23,7 +23,7 @@ _pstate-frequency() {
   local cur="${COMP_WORDS[COMP_CWORD]}"
   local prev="${COMP_WORDS[COMP_CWORD - 1]}"
   local short_actions="-V -H -S -G -d -q"
-  local long_actions="--version --help --set --get --debug --quiet --delay"
+  local long_actions="--version --help --set --get --debug --quiet"
   local short_set_options="-m -n -t -p -g -e"
   local short_get_options="-c -r"
   local long_set_options="--max --min --turbo --plan --governor --epp"
@@ -32,11 +32,14 @@ _pstate-frequency() {
   governors="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors)"
 
   local epp=""
+  local _tmp=""
+  local e=""
+  local plan=""
+  local stripped=""
   if [ -f "/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_available_preferences" ]; then
     epp="$(cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_available_preferences)"
 
     # But default is not a writeable value
-    _tmp=""
     for e in ${epp}; do
       if [ "$e" = "default" ]; then
         continue
@@ -48,7 +51,6 @@ _pstate-frequency() {
       fi
     done
     epp="${_tmp}"
-    unset _tmp
   fi
 
   local plans=""
@@ -56,7 +58,7 @@ _pstate-frequency() {
   for plan in "${POWER_PLAN_CONFIG_DIR}"/*.plan; do
     # Strip all the fancy stuff from the file name to just get the plan name
     stripped="${plan#"${POWER_PLAN_CONFIG_DIR}"/}"
-    stripped="${stripped#??-}"
+    stripped="${stripped#*-}"
     stripped="${stripped%.plan}"
     plans="$plans ${stripped}"
   done
