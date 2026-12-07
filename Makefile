@@ -40,7 +40,7 @@ LICENSE_INSTALL_TARGET="$(DESTDIR)/$(PREFIX)/share/doc/$(NAME)/LICENSE"
 BASH_INSTALL_TARGET="$(DESTDIR)/$(SYSTEM_PREFIX)/share/bash-completion/completions/$(NAME)"
 ZSH_INSTALL_TARGET="$(DESTDIR)/$(SYSTEM_PREFIX)/share/zsh/site-functions/_$(NAME)"
 FISH_INSTALL_TARGET="$(DESTDIR)/$(SYSTEM_PREFIX)/share/fish/completions/$(NAME).fish"
-UDEV_INSTALL_TARGET="$(DESTDIR)/$(PREFIX)/lib/udev/rules.d/99-$(NAME).rules"
+UDEV_INSTALL_TARGET="$(DESTDIR)/$(SYSTEM_PREFIX)/lib/udev/rules.d/99-$(NAME).rules"
 SYSTEMD_SERVICE_AT_INSTALL_TARGET="$(DESTDIR)/$(SYSTEM_PREFIX)/lib/systemd/system/$(NAME)@.service"
 
 # If you decide to change this location, also update the script POWER_PLAN_CONFIG_DIR
@@ -53,7 +53,7 @@ POWER_PLAN_INSTALL_TARGETDIR="$(DESTDIR)/etc/pstate-frequency.d/"
 	install-systemd install-systemd-pstate-at \
 	install-power-plans \
 	uninstall-script uninstall-doc uninstall-license uninstall-res \
-	uninstall-bash uninstall-zsh uninstall-udev uninstall-systemd \
+	uninstall-bash uninstall-zsh uninstall-fish uninstall-udev uninstall-systemd \
 	uninstall-systemd-pstate-at \
 	uninstall-power-plans
 
@@ -189,6 +189,9 @@ endif
 ifeq ($(INCLUDE_ZSH_COMPLETION), 1)
 	@$(MAKE) uninstall-zsh
 endif
+ifeq ($(INCLUDE_FISH_COMPLETION), 1)
+	@$(MAKE) uninstall-fish
+endif
 ifeq ($(INCLUDE_UDEV_RULE), 1)
 	@$(MAKE) uninstall-udev
 endif
@@ -206,6 +209,10 @@ uninstall-bash:
 uninstall-zsh:
 	@echo "  UNINSTALL  $(ZSH_INSTALL_TARGET)"
 	@rm -f "$(ZSH_INSTALL_TARGET)"
+
+uninstall-fish:
+	@echo "  UNINSTALL  $(FISH_INSTALL_TARGET)"
+	@rm -f "$(FISH_INSTALL_TARGET)"
 
 uninstall-udev:
 	@echo "  UNINSTALL  $(UDEV_INSTALL_TARGET)"
